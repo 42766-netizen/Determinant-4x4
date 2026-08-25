@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Determinant 4×4 จาก Minor 2×2</title>
+
+<style>
+    :root {
+        --blue: #2196f3;
+        --dark-blue: #1565c0;
+        --light-blue: #e3f2fd;
+        --red: #ef5350;
+        --green: #16a085;
+        --purple: #7e57c2;
+        --text: #263238;
+        --muted: #90a4ae;
+        --bg: #f5f7fb;
+        --card: #ffffff;
+        --border: #dce3ea;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family:
+            "Noto Sans Thai",
+            "Sarabun",
+            Arial,
+            sans-serif;
+        background:
+            linear-gradient(135deg, #eef7ff 0%, #f8f9fc 50%, #eef5ff 100%);
+        color: var(--text);
+    }
+
+    .container {
+        width: min(1500px, 96%);
+        margin: 0 auto;
+        padding: 24px 0 50px;
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    h1 {
+        margin: 0 0 8px;
+        font-size: clamp(26px, 4vw, 40px);
+        color: #17324d;
+    }
+
+    .subtitle {
+        margin: 0;
+        color: #607d8b;
+        font-size: 16px;
+    }
+
+    /* ---------------- INPUT ---------------- */
+
+    .input-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 8px 30px rgba(30, 60, 90, .08);
+        margin-bottom: 28px;
+    }
+
+    .input-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+
+    .input-title h2 {
+        margin: 0;
+        font-size: 21px;
+    }
+
+    .matrix-input {
+        width: min(460px, 100%);
+        margin: 0 auto 20px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+    }
+
+    .matrix-input input {
+        width: 100%;
+        height: 58px;
+        border: 2px solid #d8e2eb;
+        border-radius: 12px;
+        text-align: center;
+        font-size: 20px;
+        font-weight: 600;
+        color: #17324d;
+        outline: none;
+        background: #fbfdff;
+        transition: .2s;
+    }
+
+    .matrix-input input:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 4px rgba(33, 150, 243, .12);
+        background: white;
+    }
+
+    .matrix-input input.invalid {
+        border-color: var(--red);
+        background: #fff5f5;
+    }
+
+    .matrix-bracket {
+        position: relative;
+        width: min(500px, 100%);
+        margin: 0 auto;
+        padding: 5px 20px;
+    }
+
+    .matrix-bracket::before,
+    .matrix-bracket::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 12px;
+        border-top: 2px solid #78909c;
+        border-bottom: 2px solid #78909c;
+    }
+
+    .matrix-bracket::before {
+        left: 0;
+        border-left: 2px solid #78909c;
+    }
+
+    .matrix-bracket::after {
+        right: 0;
+        border-right: 2px solid #78909c;
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    button {
+        border: 0;
+        border-radius: 11px;
+        padding: 11px 20px;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    button:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-primary {
+        color: white;
+        background: linear-gradient(135deg, #2196f3, #1565c0);
+        box-shadow: 0 5px 15px rgba(21, 101, 192, .25);
+    }
+
+    .btn-secondary {
+        color: #37474f;
+        background: #edf2f6;
+    }
+
+    /* ---------------- FORMULA ---------------- */
+
+    .formula-intro {
+        background: #17324d;
+        color: white;
+        border-radius: 16px;
+        padding: 18px 22px;
+        margin-bottom: 22px;
+        text-align: center;
+        overflow-x: auto;
+    }
+
+    .formula-intro .formula {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(16px, 2.5vw, 23px);
+        white-space: nowrap;
+    }
+
+    /* ---------------- TERMS ---------------- */
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 25px 0 14px;
+    }
+
+    .section-title h2 {
+        margin: 0;
+        font-size: 22px;
+    }
+
+    .section-title .badge {
+        background: #e3f2fd;
+        color: #1565c0;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .terms-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .term-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 6px 22px rgba(30, 60, 90, .07);
+    }
+
+    .term-header {
+        padding: 13px 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+        background: linear-gradient(135deg, #34495e, #263746);
+    }
+
+    .term-number {
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .term-sign {
+        font-size: 22px;
+        font-weight: 900;
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: rgba(255,255,255,.15);
+    }
+
+    .term-body {
+        padding: 14px;
+    }
+
+    .minor-pair {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .minor-box {
+        border: 1px solid #e1e7ec;
+        border-radius: 12px;
+        padding: 10px;
+        background: #fbfcfe;
+    }
+
+    .minor-label {
+        font-size: 13px;
+        font-weight: 800;
+        color: #607d8b;
+        margin-bottom: 7px;
+        text-align: center;
+    }
+
+    /* ---------------- VISUAL MATRIX ---------------- */
+
+    .visual-matrix {
+        position: relative;
+        width: 190px;
+        height: 158px;
+        margin: 0 auto;
+    }
+
+    .visual-grid {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        gap: 2px;
+    }
+
+    .visual-cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 5px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #263238;
+        background: #f0f3f6;
+        opacity: .18;
+        transition: .25s;
+        z-index: 1;
+    }
+
+    .visual-cell.selected {
+        opacity: 1;
+        color: #102a43;
+        background: #e9f5ff;
+        border: 1px solid #b8ddf8;
+    }
+
+    .arrow-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        overflow: visible;
+    }
+
+    .arrow-plus {
+        stroke: var(--blue);
+    }
+
+    .arrow-minus {
+        stroke: #0d47a1;
+    }
+
+    .arrow-line {
+        stroke-width: 3;
+        fill: none;
+        stroke-linecap: round;
+    }
+
+    .minor-calc {
+        text-align: center;
+        margin-top: 9px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 15px;
+        color: #455a64;
+    }
+
+    .minor-calc .positive {
+        color: var(--blue);
+        font-weight: 700;
+    }
+
+    .minor-calc .negative {
+        color: #0d47a1;
+        font-weight: 700;
+    }
+
+    .minor-result {
+        text-align: center;
+        font-size: 17px;
+        font-weight: 900;
+        color: #17324d;
+        margin-top: 3px;
+    }
+
+    .multiply-symbol {
+        text-align: center;
+        font-size: 24px;
+        font-weight: 900;
+        color: #90a4ae;
+        margin: -3px 0;
+    }
+
+    .term-calculation {
+        border-top: 1px dashed #d7dfe6;
+        margin-top: 12px;
+        padding-top: 11px;
+        text-align: center;
+    }
+
+    .term-expression {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 17px;
+        color: #37474f;
+    }
+
+    .term-result {
+        margin-top: 4px;
+        font-size: 21px;
+        font-weight: 900;
+        color: #17324d;
+    }
+
+    .term-result.negative {
+        color: #0d47a1;
+    }
+
+    /* ---------------- SUMMARY ---------------- */
+
+    .summary {
+        margin-top: 26px;
+        background: white;
+        border: 2px solid #b8ddf8;
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 8px 30px rgba(30, 60, 90, .08);
+    }
+
+    .summary h2 {
+        margin: 0 0 14px;
+        text-align: center;
+        color: #17324d;
+    }
+
+    .sum-expression {
+        text-align: center;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(15px, 2vw, 20px);
+        overflow-x: auto;
+        padding: 10px;
+        white-space: nowrap;
+    }
+
+    .answer {
+        margin: 12px auto 0;
+        width: fit-content;
+        min-width: 260px;
+        padding: 15px 28px;
+        border-radius: 15px;
+        color: white;
+        background: linear-gradient(135deg, #16a085, #087f5b);
+        text-align: center;
+        box-shadow: 0 8px 20px rgba(22, 160, 133, .22);
+    }
+
+    .answer-label {
+        font-size: 14px;
+        opacity: .9;
+    }
+
+    .answer-value {
+        font-size: 36px;
+        font-weight: 900;
+        margin-top: 2px;
+    }
+
+    .check {
+        text-align: center;
+        color: #78909c;
+        font-size: 13px;
+        margin-top: 13px;
+    }
+
+    .legend {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-top: 17px;
+        color: #546e7a;
+        font-size: 13px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .legend-line {
+        width: 32px;
+        height: 4px;
+        border-radius: 5px;
+    }
+
+    .legend-blue {
+        background: var(--blue);
+    }
+
+    .legend-darkblue {
+        background: #0d47a1;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    /* ---------------- RESPONSIVE ---------------- */
+
+    @media (max-width: 1050px) {
+        .terms-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 680px) {
+        .container {
+            width: 94%;
+            padding-top: 15px;
+        }
+
+        .input-card {
+            padding: 15px;
+        }
+
+        .matrix-input {
+            gap: 5px;
+        }
+
+        .matrix-input input {
+            height: 50px;
+            font-size: 17px;
+        }
+
+        .terms-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .visual-matrix {
+            width: 220px;
+            height: 180px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Determinant เมทริกซ์ 4×4</h1>
+        <p class="subtitle">
+            การหาดีเทอร์มิแนนต์ด้วย Minor 2×2 จำนวน 6 พจน์
+        </p>
+    </header>
+
+    <!-- INPUT -->
+    <section class="input-card">
+
+        <div class="input-title">
+            <h2>① กรอกเมทริกซ์ A</h2>
+            <span style="color:#78909c;font-size:13px;">
+                รับจำนวนเต็ม รวมจำนวนติดลบ
+            </span>
+        </div>
+
+        <div class="matrix-bracket">
+            <div class="matrix-input" id="matrixInput"></div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-primary" onclick="calculate()">
+                คำนวณ Determinant
+            </button>
+
+            <button class="btn-secondary" onclick="loadExample()">
+                โหลดตัวอย่าง
+            </button>
+
+            <button class="btn-secondary" onclick="clearMatrix()">
+                ล้างค่า
+            </button>
+
+            <button class="btn-secondary" onclick="randomMatrix()">
+                สุ่มตัวเลข
+            </button>
+        </div>
+
+    </section>
+
+    <!-- FORMULA -->
+    <section class="formula-intro">
+        <div class="formula">
+            det(A) =
+            M₁₂×M₃₄ − M₁₃×M₂₄ + M₁₄×M₂₃
+            + M₂₃×M₁₄ − M₂₄×M₁₃ + M₃₄×M₁₂
+        </div>
+    </section>
+
+    <div class="section-title">
+        <h2>② แตกออกเป็น 6 พจน์</h2>
+        <span class="badge">6 Terms</span>
+    </div>
+
+    <div id="termsGrid" class="terms-grid"></div>
+
+    <!-- SUMMARY -->
+    <section class="summary" id="summary">
+
+        <h2>③ รวมทั้ง 6 พจน์</h2>
+
+        <div id="sumExpression" class="sum-expression"></div>
+
+        <div class="answer">
+            <div class="answer-label">คำตอบสุดท้าย</div>
+            <div id="answerValue" class="answer-value">0</div>
+        </div>
+
+        <div id="checkValue" class="check"></div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-line legend-blue"></span>
+                <span>ad → เครื่องหมายบวก</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-line legend-darkblue"></span>
+                <span>bc → เครื่องหมายลบ</span>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+/*
+    ============================================================
+    Determinant 4x4 using 2x2 minors
+    ============================================================
+*/
+
+/* ------------------------------------------------------------
+   สร้างช่อง Input 16 ช่อง
+------------------------------------------------------------ */
+
+const inputContainer = document.getElementById("matrixInput");
+
+for (let i = 0; i < 16; i++) {
+
+    const input = document.createElement("input");
+
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+
+    input.dataset.index = i;
+
+    input.addEventListener("input", () => {
+        validateInput(input);
+    });
+
+    input.addEventListener("keydown", (event) => {
+
+        if (event.key === "Enter") {
+            calculate();
+        }
+
+        /*
+            Arrow key navigation
+        */
+
+        const index = Number(input.dataset.index);
+
+        if (event.key === "ArrowRight" && index < 15) {
+            document.querySelector(
+                `.matrix-input input[data-index="${index + 1}"]`
+            ).focus();
+        }
+
+        if (event.key === "ArrowLeft" && index > 0) {
+            document.querySelector(
+                `.matrix-input input[data-index="${index - 1}"]`
+            ).focus();
+        }
+
+        if (event.key === "ArrowDown" && index < 12) {
+            document.querySelector(
+                `.matrix-input input[data-index="${index + 4}"]`
+            ).focus();
+        }
+
+        if (event.key === "ArrowUp" && index >= 4) {
+            document.querySelector(
+                `.matrix-input input[data-index="${index - 4}"]`
+            ).focus();
+        }
+    });
+
+    inputContainer.appendChild(input);
+}
+
+
+/* ------------------------------------------------------------
+   ตัวอย่าง
+------------------------------------------------------------ */
+
+const example = [
+     2, -1,  4,  3,
+     5,  0, -2,  1,
+     3,  2,  1, -4,
+    -1,  6,  2,  5
+];
+
+function loadExample() {
+
+    const inputs = document.querySelectorAll(".matrix-input input");
+
+    inputs.forEach((input, i) => {
+        input.value = example[i];
+        input.classList.remove("invalid");
+    });
+
+    calculate();
+}
+
+
+/* ------------------------------------------------------------
+   ล้างค่า
+------------------------------------------------------------ */
+
+function clearMatrix() {
+
+    const inputs = document.querySelectorAll(".matrix-input input");
+
+    inputs.forEach(input => {
+        input.value = "";
+        input.classList.remove("invalid");
+    });
+
+    document.getElementById("termsGrid").innerHTML = "";
+
+    document.getElementById("sumExpression").innerHTML = "";
+
+    document.getElementById("answerValue").textContent = "0";
+
+    document.getElementById("checkValue").textContent = "";
+}
+
+
+/* ------------------------------------------------------------
+   สุ่ม Matrix
+------------------------------------------------------------ */
+
+function randomMatrix() {
+
+    const inputs = document.querySelectorAll(".matrix-input input");
+
+    inputs.forEach(input => {
+
+        const value = Math.floor(Math.random() * 19) - 9;
+
+        input.value = value;
+        input.classList.remove("invalid");
+    });
+
+    calculate();
+}
+
+
+/* ------------------------------------------------------------
+   Validation
+------------------------------------------------------------ */
+
+function validateInput(input) {
+
+    const value = input.value.trim();
+
+    if (value === "" || /^[-+]?\d+$/.test(value)) {
+        input.classList.remove("invalid");
+    } else {
+        input.classList.add("invalid");
+    }
+}
+
+
+/* ------------------------------------------------------------
+   อ่าน Matrix
+------------------------------------------------------------ */
+
+function readMatrix() {
+
+    const inputs = document.querySelectorAll(".matrix-input input");
+
+    const matrix = [];
+
+    for (let r = 0; r < 4; r++) {
+
+        matrix[r] = [];
+
+        for (let c = 0; c < 4; c++) {
+
+            const input = inputs[r * 4 + c];
+            const value = input.value.trim();
+
+            if (!/^[-+]?\d+$/.test(value)) {
+
+                input.classList.add("invalid");
+
+                return null;
+            }
+
+            matrix[r][c] = Number(value);
+        }
+    }
+
+    return matrix;
+}
+
+
+/* ------------------------------------------------------------
+   Minor 2x2
+------------------------------------------------------------ */
+
+function minor2(matrix, rows, cols) {
+
+    const a = matrix[rows[0]][cols[0]];
+    const b = matrix[rows[0]][cols[1]];
+    const c = matrix[rows[1]][cols[0]];
+    const d = matrix[rows[1]][cols[1]];
+
+    return {
+        a,
+        b,
+        c,
+        d,
+        plus: a * d,
+        minus: b * c,
+        value: a * d - b * c
+    };
+}
+
+
+/* ------------------------------------------------------------
+   Definition ของ 6 พจน์
+
+   rows บน = [0,1]
+   rows ล่าง = [2,3]
+
+   คู่คอลัมน์:
+   12 | 34
+   13 | 24
+   14 | 23
+   23 | 14
+   24 | 13
+   34 | 12
+
+   เครื่องหมาย:
+   + - + + - +
+------------------------------------------------------------ */
+
+const TERMS = [
+
+    {
+        sign: +1,
+        top: [0, 1],
+        bottom: [2, 3],
+        nameTop: "M₁₂",
+        nameBottom: "M₃₄"
+    },
+
+    {
+        sign: -1,
+        top: [0, 2],
+        bottom: [1, 3],
+        nameTop: "M₁₃",
+        nameBottom: "M₂₄"
+    },
+
+    {
+        sign: +1,
+        top: [0, 3],
+        bottom: [1, 2],
+        nameTop: "M₁₄",
+        nameBottom: "M₂₃"
+    },
+
+    {
+        sign: +1,
+        top: [1, 2],
+        bottom: [0, 3],
+        nameTop: "M₂₃",
+        nameBottom: "M₁₄"
+    },
+
+    {
+        sign: -1,
+        top: [1, 3],
+        bottom: [0, 2],
+        nameTop: "M₂₄",
+        nameBottom: "M₁₃"
+    },
+
+    {
+        sign: +1,
+        top: [2, 3],
+        bottom: [0, 1],
+        nameTop: "M₃₄",
+        nameBottom: "M₁₂"
+    }
+
+];
+
+
+/* ------------------------------------------------------------
+   Format number
+------------------------------------------------------------ */
+
+function fmt(n) {
+
+    if (Object.is(n, -0)) {
+        n = 0;
+    }
+
+    return n.toLocaleString("en-US");
+}
+
+
+/* ------------------------------------------------------------
+   สร้าง SVG ลูกศร
+
+   ในแต่ละ minor:
+       a  b
+       c  d
+
+   เส้นฟ้า:
+       a → d
+
+   เส้นน้ำเงิน:
+       b → c
+------------------------------------------------------------ */
+
+function createArrowSVG() {
+
+    return `
+        <svg class="arrow-layer"
+             viewBox="0 0 190 158"
+             preserveAspectRatio="none">
+
+            <defs>
+
+                <marker
+                    id="arrowBlue"
+                    markerWidth="7"
+                    markerHeight="7"
+                    refX="5"
+                    refY="3.5"
+                    orient="auto"
+                    markerUnits="strokeWidth">
+
+                    <path
+                        d="M0,0 L7,3.5 L0,7 Z"
+                        fill="#2196f3">
+                    </path>
+
+                </marker>
+
+                <marker
+                    id="arrowDarkBlue"
+                    markerWidth="7"
+                    markerHeight="7"
+                    refX="5"
+                    refY="3.5"
+                    orient="auto"
+                    markerUnits="strokeWidth">
+
+                    <path
+                        d="M0,0 L7,3.5 L0,7 Z"
+                        fill="#0d47a1">
+                    </path>
+
+                </marker>
+
+            </defs>
+
+            <!-- ad -->
+            <line
+                class="arrow-line arrow-plus"
+                x1="22"
+                y1="20"
+                x2="166"
+                y2="138"
+                marker-end="url(#arrowBlue)">
+            </line>
+
+            <!-- bc -->
+            <line
+                class="arrow-line arrow-minus"
+                x1="166"
+                y1="20"
+                x2="22"
+                y2="138"
+                marker-end="url(#arrowDarkBlue)">
+            </line>
+
+        </svg>
+    `;
+}
+
+
+/* ------------------------------------------------------------
+   สร้าง Visual Matrix
+
+   selected columns = 2 columns ของ minor
+   selected rows    = 2 rows ของ minor
+------------------------------------------------------------ */
+
+function createVisualMatrix(matrix, rows, cols) {
+
+    const selected = new Set();
+
+    rows.forEach(r => {
+        cols.forEach(c => {
+            selected.add(`${r}-${c}`);
+        });
+    });
+
+    let cells = "";
+
+    for (let r = 0; r < 4; r++) {
+
+        for (let c = 0; c < 4; c++) {
+
+            const isSelected = selected.has(`${r}-${c}`);
+
+            cells += `
+                <div
+                    class="visual-cell ${isSelected ? "selected" : ""}"
+                >
+                    ${fmt(matrix[r][c])}
+                </div>
+            `;
+        }
+    }
+
+    return `
+        <div class="visual-matrix">
+
+            <div class="visual-grid">
+                ${cells}
+            </div>
+
+            ${createArrowSVG()}
+
+        </div>
+    `;
+}
+
+
+/* ------------------------------------------------------------
+   สร้าง Minor Box
+------------------------------------------------------------ */
+
+function createMinorBox(matrix, rows, cols, label) {
+
+    const m = minor2(matrix, rows, cols);
+
+    return `
+        <div class="minor-box">
+
+            <div class="minor-label">
+                ${label}
+            </div>
+
+            ${createVisualMatrix(matrix, rows, cols)}
+
+            <div class="minor-calc">
+
+                <span class="positive">
+                    ${fmt(m.a)} × ${fmt(m.d)}
+                </span>
+
+                −
+
+                <span class="negative">
+                    ${fmt(m.b)} × ${fmt(m.c)}
+                </span>
+
+                <br>
+
+                = ${fmt(m.plus)} − ${fmt(m.minus)}
+
+            </div>
+
+            <div class="minor-result">
+                ${label} = ${fmt(m.value)}
+            </div>
+
+        </div>
+    `;
+}
+
+
+/* ------------------------------------------------------------
+   Render ทั้ง 6 Terms
+------------------------------------------------------------ */
+
+function renderTerms(matrix, termResults) {
+
+    const grid = document.getElementById("termsGrid");
+
+    grid.innerHTML = "";
+
+    termResults.forEach((result, index) => {
+
+        const term = TERMS[index];
+
+        const signText = term.sign === 1 ? "+" : "−";
+
+        const topRows = [0, 1];
+        const bottomRows = [2, 3];
+
+        const topMinor = minor2(
+            matrix,
+            topRows,
+            term.top
+        );
+
+        const bottomMinor = minor2(
+            matrix,
+            bottomRows,
+            term.bottom
+        );
+
+        const topLabel =
+            `Minor แถว ${term.top.map(x => x + 1).join(",")}`;
+
+        const bottomLabel =
+            `Minor แถว ${term.bottom.map(x => x + 1).join(",")}`;
+
+        const card = document.createElement("article");
+
+        card.className = "term-card";
+
+        card.innerHTML = `
+
+            <div class="term-header">
+
+                <div class="term-number">
+                    พจน์ที่ ${index + 1}
+                </div>
+
+                <div class="term-sign">
+                    ${signText}
+                </div>
+
+            </div>
+
+            <div class="term-body">
+
+                <div class="minor-pair">
+
+                    ${createMinorBox(
+                        matrix,
+                        topRows,
+                        term.top,
+                        topLabel
+                    )}
+
+                    <div class="multiply-symbol">
+                        ×
+                    </div>
+
+                    ${createMinorBox(
+                        matrix,
+                        bottomRows,
+                        term.bottom,
+                        bottomLabel
+                    )}
+
+                </div>
+
+                <div class="term-calculation">
+
+                    <div class="term-expression">
+
+                        ${term.nameTop}
+                        ×
+                        ${term.nameBottom}
+
+                        =
+                        ${fmt(topMinor.value)}
+                        ×
+                        ${fmt(bottomMinor.value)}
+
+                    </div>
+
+                    <div class="term-result
+                        ${result < 0 ? "negative" : ""}">
+
+                        ${signText} ${fmt(Math.abs(result))}
+
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+
+        grid.appendChild(card);
+    });
+}
+
+
+/* ------------------------------------------------------------
+   Determinant แบบ Gaussian elimination
+   ใช้ตรวจสอบคำตอบอิสระจากสูตร 6 พจน์
+------------------------------------------------------------ */
+
+function determinantGaussian(matrix) {
+
+    const a = matrix.map(row => row.map(Number));
+
+    let det = 1;
+
+    for (let i = 0; i < 4; i++) {
+
+        let pivot = i;
+
+        for (let r = i + 1; r < 4; r++) {
+
+            if (
+                Math.abs(a[r][i]) >
+                Math.abs(a[pivot][i])
+            ) {
+                pivot = r;
+            }
+        }
+
+        if (a[pivot][i] === 0) {
+            return 0;
+        }
+
+        if (pivot !== i) {
+
+            [a[pivot], a[i]] =
+                [a[i], a[pivot]];
+
+            det *= -1;
+        }
+
+        const pivotValue = a[i][i];
+
+        det *= pivotValue;
+
+        for (let r = i + 1; r < 4; r++) {
+
+            const factor =
+                a[r][i] / pivotValue;
+
+            for (let c = i; c < 4; c++) {
+
+                a[r][c] -=
+                    factor * a[i][c];
+            }
+        }
+    }
+
+    return Math.round(det);
+}
+
+
+/* ------------------------------------------------------------
+   คำนวณทั้งหมด
+------------------------------------------------------------ */
+
+function calculate() {
+
+    const matrix = readMatrix();
+
+    if (!matrix) {
+
+        alert(
+            "กรุณากรอกจำนวนเต็มให้ครบทั้ง 16 ช่อง"
+        );
+
+        return;
+    }
+
+
+    const termResults = [];
+
+    /*
+        คำนวณ 6 พจน์
+    */
+
+    TERMS.forEach(term => {
+
+        const upper = minor2(
+            matrix,
+            [0, 1],
+            term.top
+        );
+
+        const lower = minor2(
+            matrix,
+            [2, 3],
+            term.bottom
+        );
+
+        const value =
+            term.sign *
+            upper.value *
+            lower.value;
+
+        termResults.push(value);
+    });
+
+
+    /*
+        ผลรวม
+    */
+
+    const determinant =
+        termResults.reduce(
+            (sum, value) => sum + value,
+            0
+        );
+
+
+    /*
+        แสดง 6 บล็อก
+    */
+
+    renderTerms(
+        matrix,
+        termResults
+    );
+
+
+    /*
+        สร้างสมการสรุป
+    */
+
+    const expressionParts =
+        termResults.map((value, i) => {
+
+            const sign =
+                value >= 0
+                    ? (i === 0 ? "" : " + ")
+                    : " − ";
+
+            return (
+                sign +
+                fmt(Math.abs(value))
+            );
+        });
+
+    document.getElementById(
+        "sumExpression"
+    ).textContent =
+        expressionParts.join("");
+
+
+    /*
+        คำตอบ
+    */
+
+    document.getElementById(
+        "answerValue"
+    ).textContent =
+        fmt(determinant);
+
+
+    /*
+        ตรวจสอบอีกวิธี
+    */
+
+    const check =
+        determinantGaussian(matrix);
+
+    const checkElement =
+        document.getElementById("checkValue");
+
+    if (check === determinant) {
+
+        checkElement.innerHTML =
+            `✓ ตรวจสอบด้วย Gaussian elimination แล้วได้ ${fmt(check)} เช่นกัน`;
+
+        checkElement.style.color =
+            "#16876e";
+
+    } else {
+
+        checkElement.innerHTML =
+            `⚠ ผลตรวจสอบไม่ตรงกัน (${fmt(check)})`;
+
+        checkElement.style.color =
+            "#d32f2f";
+    }
+
+
+    /*
+        เลื่อนลงไปยังผลลัพธ์
+    */
+
+    document.getElementById(
+        "termsGrid"
+    ).scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+/* ------------------------------------------------------------
+   โหลดตัวอย่างตอนเปิดหน้าเว็บ
+------------------------------------------------------------ */
+
+loadExample();
+
+</script>
+
+</body>
+</html>
