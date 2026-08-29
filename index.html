@@ -932,67 +932,84 @@ function fmt(n) {
        b → c
 ------------------------------------------------------------ */
 
-function createArrowSVG() {
+let arrowId = 0;
+
+function createArrowSVG(rows, cols) {
+    arrowId++;
+
+    const blueId = `arrowBlue-${arrowId}`;
+    const darkBlueId = `arrowDarkBlue-${arrowId}`;
+
+    // ตำแหน่งกึ่งกลางของช่อง 4x4
+    const x = c => 23 + c * 48;
+    const y = r => 19 + r * 40;
+
+    // Minor:
+    // a b
+    // c d
+
+    const a = [x(cols[0]), y(rows[0])];
+    const b = [x(cols[1]), y(rows[0])];
+    const c = [x(cols[0]), y(rows[1])];
+    const d = [x(cols[1]), y(rows[1])];
 
     return `
-        <svg class="arrow-layer"
-             viewBox="0 0 190 158"
-             preserveAspectRatio="none">
+        <svg
+            class="arrow-layer"
+            viewBox="0 0 190 158"
+            preserveAspectRatio="none"
+        >
 
             <defs>
-
                 <marker
-                    id="arrowBlue"
+                    id="${blueId}"
                     markerWidth="7"
                     markerHeight="7"
                     refX="5"
                     refY="3.5"
                     orient="auto"
-                    markerUnits="strokeWidth">
-
+                    markerUnits="strokeWidth"
+                >
                     <path
                         d="M0,0 L7,3.5 L0,7 Z"
                         fill="#2196f3">
                     </path>
-
                 </marker>
 
                 <marker
-                    id="arrowDarkBlue"
+                    id="${darkBlueId}"
                     markerWidth="7"
                     markerHeight="7"
                     refX="5"
                     refY="3.5"
                     orient="auto"
-                    markerUnits="strokeWidth">
-
+                    markerUnits="strokeWidth"
+                >
                     <path
                         d="M0,0 L7,3.5 L0,7 Z"
                         fill="#0d47a1">
                     </path>
-
                 </marker>
-
             </defs>
 
-            <!-- ad -->
+            <!-- ad : เส้นบวก -->
             <line
                 class="arrow-line arrow-plus"
-                x1="22"
-                y1="20"
-                x2="166"
-                y2="138"
-                marker-end="url(#arrowBlue)">
+                x1="${a[0]}"
+                y1="${a[1]}"
+                x2="${d[0]}"
+                y2="${d[1]}"
+                marker-end="url(#${blueId})">
             </line>
 
-            <!-- bc -->
+            <!-- bc : เส้นลบ -->
             <line
                 class="arrow-line arrow-minus"
-                x1="166"
-                y1="20"
-                x2="22"
-                y2="138"
-                marker-end="url(#arrowDarkBlue)">
+                x1="${b[0]}"
+                y1="${b[1]}"
+                x2="${c[0]}"
+                y2="${c[1]}"
+                marker-end="url(#${darkBlueId})">
             </line>
 
         </svg>
@@ -1042,7 +1059,7 @@ function createVisualMatrix(matrix, rows, cols) {
                 ${cells}
             </div>
 
-            ${createArrowSVG()}
+${createArrowSVG(rows, cols)}
 
         </div>
     `;
