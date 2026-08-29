@@ -919,17 +919,12 @@ function fmt(n) {
 
 
 /* ------------------------------------------------------------
-   สร้าง SVG ลูกศร
+   สร้าง SVG ลูกศร Minor 2×2
 
-   ในแต่ละ minor:
-       a  b
-       c  d
-
-   เส้นฟ้า:
-       a → d
-
-   เส้นน้ำเงิน:
-       b → c
+   คูณลง  : a × d  ↘
+   คูณขึ้น : b × c  ↗
+   
+   ปรับให้ลูกศรสั้นลง เพื่อไม่ให้ทับตัวเลข
 ------------------------------------------------------------ */
 
 let arrowId = 0;
@@ -940,11 +935,11 @@ function createArrowSVG(rows, cols) {
     const blueId = `arrowBlue-${arrowId}`;
     const darkBlueId = `arrowDarkBlue-${arrowId}`;
 
-    // ตำแหน่งกึ่งกลางของช่อง 4x4
+    // จุดกึ่งกลางของตัวเลขใน visual matrix
     const x = c => 23 + c * 48;
     const y = r => 19 + r * 40;
 
-    // Minor:
+    // จุดของ Minor 2×2
     // a b
     // c d
 
@@ -952,6 +947,38 @@ function createArrowSVG(rows, cols) {
     const b = [x(cols[1]), y(rows[0])];
     const c = [x(cols[0]), y(rows[1])];
     const d = [x(cols[1]), y(rows[1])];
+
+    /*
+      ทำให้เส้นสั้นลงจากจุดกึ่งกลาง
+      เพื่อไม่ให้เส้นลากทับตัวเลข
+    */
+    function shortenLine(p1, p2, amount = 9) {
+        const dx = p2[0] - p1[0];
+        const dy = p2[1] - p1[1];
+
+        const length = Math.sqrt(dx * dx + dy * dy);
+
+        const ux = dx / length;
+        const uy = dy / length;
+
+        return {
+            start: [
+                p1[0] + ux * amount,
+                p1[1] + uy * amount
+            ],
+            end: [
+                p2[0] - ux * amount,
+                p2[1] - uy * amount
+            ]
+        };
+    }
+
+    // คูณลง: a → d  ↘
+    const down = shortenLine(a, d, 9);
+
+    // คูณขึ้น: c → b  ↗
+    // สำคัญ: ต้องเริ่มจาก c แล้วขึ้นไป b
+    const up = shortenLine(c, b, 9);
 
     return `
         <svg
@@ -961,6 +988,8 @@ function createArrowSVG(rows, cols) {
         >
 
             <defs>
+
+                <!-- หัวลูกศรคูณลง -->
                 <marker
                     id="${blueId}"
                     markerWidth="7"
@@ -976,6 +1005,7 @@ function createArrowSVG(rows, cols) {
                     </path>
                 </marker>
 
+                <!-- หัวลูกศรคูณขึ้น -->
                 <marker
                     id="${darkBlueId}"
                     markerWidth="7"
@@ -990,31 +1020,33 @@ function createArrowSVG(rows, cols) {
                         fill="#0d47a1">
                     </path>
                 </marker>
+
             </defs>
 
-            <!-- ad : เส้นบวก -->
+            <!-- คูณลง: a × d  ↘ -->
             <line
                 class="arrow-line arrow-plus"
-                x1="${a[0]}"
-                y1="${a[1]}"
-                x2="${d[0]}"
-                y2="${d[1]}"
+                x1="${down.start[0]}"
+                y1="${down.start[1]}"
+                x2="${down.end[0]}"
+                y2="${down.end[1]}"
                 marker-end="url(#${blueId})">
             </line>
 
-            <!-- bc : เส้นลบ -->
+            <!-- คูณขึ้น: c × b  ↗ -->
             <line
                 class="arrow-line arrow-minus"
-                x1="${b[0]}"
-                y1="${b[1]}"
-                x2="${c[0]}"
-                y2="${c[1]}"
+                x1="${up.start[0]}"
+                y1="${up.start[1]}"
+                x2="${up.end[0]}"
+                y2="${up.end[1]}"
                 marker-end="url(#${darkBlueId})">
             </line>
 
         </svg>
     `;
 }
+
 
 
 /* ------------------------------------------------------------
